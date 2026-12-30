@@ -1,0 +1,75 @@
+server:
+  port: 8000
+
+spring:
+  application:
+    name: apigateway-server
+  cloud:
+    gateway:
+      routes:
+        # 이 밑에 본인의 Microservice 등록하기
+        # 스쿼드 id, predicate 설정 오류로 수정했습니다. (jong ha)
+        - id: Announce-service
+          uri: lb://ANNOUNCE-SERVICE
+          predicates:
+            - Path=/v1/announces/**
+        - id: Squad-service
+          uri: lb://SQUAD-SERVICE
+          predicates:
+            - Path=/v1/squads/**
+        - id: Comment-service
+          uri: lb://COMMENT-SERVICE
+          predicates:
+            - Path=/v1/comments/**
+        - id: Member-service
+          uri: lb://MEMBER-SERVICE
+          predicates:
+            - Path=/member-service/**
+        - id: Notice-service
+          uri: lb://NOTICE-SERVICE
+          predicates:
+            - Path=/notice-service/**
+
+        - id: WebSocket-service
+          uri: lb://NOTICE-SERVICE/ws-stomp
+          predicates:
+            - Path=/ws-stomp/**
+
+        - id: HTTP-service
+          uri: lb://NOTICE-SERVICE
+          predicates:
+            - Path=/webjars/**
+
+        - id: Search-service
+          uri: lb://SEARCH-SERVICE
+          predicates:
+            - Path=/search-service/**
+
+
+
+      default-filters:
+        - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins: "http://localhost:3000"
+            allowedHeaders: "*"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - PATCH
+              - DELETE
+              - OPTIONS
+              - MESSAGE
+            allowCredentials: true
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      default-zone: http://127.0.0.1:8761/eureka
+  instance:
+    instance-id: ${spring.cloud.client.hostname}:${spring.application.instance_id:${random.value}}
+

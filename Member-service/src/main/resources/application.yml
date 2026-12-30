@@ -1,0 +1,27 @@
+
+
+  spring:
+    application:
+      name: member-service
+    profiles:
+      active: local,db,jwt,s3
+    servlet:
+      multipart:
+        max-file-size: 100MB
+        max-request-size: 110MB
+
+
+
+
+  eureka:
+    instance:
+      instance-id: ${spring.application.name}:${spring.application.instance_id:${random.value}}
+    client:
+      register-with-eureka: true
+      fetch-registry: true
+      service-url:
+        defaultZone: http://127.0.0.1:8761/eureka
+  server:
+    port: 0
+
+
